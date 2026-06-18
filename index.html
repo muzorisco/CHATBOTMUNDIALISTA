@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MundialBot Pro - Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Diseño del césped de la cancha de fondo */
+        body {
+            background-color: #064e3b; /* Verde oscuro base */
+            background-image: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 40px,
+                rgba(255,255,255,0.03) 40px,
+                rgba(255,255,255,0.03) 80px
+            );
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Estilo para la barra de desplazamiento */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fbbf24; 
+            border-radius: 4px;
+        }
+
+        .chat-bubble-bot {
+            background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+            border-left: 4px solid #fbbf24; /* Acento dorado */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .chat-bubble-user {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #451a03;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Animación de entrada de mensajes */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-msg {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        .table-auto th {
+            background-color: #065f46;
+            color: #fbbf24;
+        }
+        .table-auto tr:nth-child(even) {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Encabezado Mundialista -->
+    <header class="bg-gradient-to-r from-green-900 via-green-800 to-green-900 shadow-xl border-b-4 border-yellow-500 p-4 shrink-0 z-10 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="bg-yellow-400 p-2 rounded-full shadow-inner">
+                <i class="fas fa-trophy text-green-900 text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-black text-white tracking-wider">MUNDIALBOT <span class="text-yellow-400">PRO</span></h1>
+                <p class="text-green-200 text-xs font-semibold uppercase tracking-widest">Enciclopedia Viva de la FIFA</p>
+            </div>
+        </div>
+        <div class="text-white text-3xl opacity-50">
+            <i class="far fa-futbol"></i>
+        </div>
+    </header>
+
+    <!-- Área de Chat Principal -->
+    <main id="chat-container" class="flex-1 overflow-y-auto p-4 space-y-6 scroll-smooth">
+        
+        <!-- Mensaje de Bienvenida (Bot) -->
+        <div class="flex justify-start animate-msg">
+            <div class="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center mr-3 shrink-0 shadow-lg border-2 border-white">
+                <i class="fas fa-robot text-green-900"></i>
+            </div>
+            <div class="chat-bubble-bot text-sm md:text-base rounded-2xl rounded-tl-none p-4 max-w-[85%] lg:max-w-[70%]">
+                <h3 class="font-bold text-green-800 mb-2 text-lg">¡Hola, crack! ⚽🏆</h3>
+                <p class="mb-3">Soy MundialBot, tu asistente personal sobre la historia de las Copas del Mundo.</p>
+                <p class="font-semibold text-gray-700 mb-2"><strong>¡NUEVO!</strong> Pregúntame sobre los grupos o partidos históricos de cualquier mundial. Por ejemplo: <em>"¿Cuáles son los grupos de 2026?"</em> o <em>"Semifinal de 1970"</em>.</p>
+                <div class="flex flex-wrap gap-2 mt-3">
+                    <button onclick="sendQuickReply('Grupos de 2026')" class="bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-bold px-3 py-1 rounded-full transition border border-blue-300"><i class="fas fa-search mr-1"></i> Grupos 2026</button>
+                    <button onclick="sendQuickReply('Semifinales historicas')" class="bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-bold px-3 py-1 rounded-full transition border border-blue-300"><i class="fas fa-search mr-1"></i> Semifinales Épicas</button>
+                    <button onclick="sendQuickReply('campeones')" class="bg-green-100 hover:bg-green-200 text-green-800 text-xs font-bold px-3 py-1 rounded-full transition border border-green-300">🥇 Campeones</button>
+                    <button onclick="sendQuickReply('lista cronologica')" class="bg-green-100 hover:bg-green-200 text-green-800 text-xs font-bold px-3 py-1 rounded-full transition border border-green-300">📅 Cronología</button>
+                    <button onclick="sendQuickReply('cuantos mundiales tiene argentina')" class="bg-green-100 hover:bg-green-200 text-green-800 text-xs font-bold px-3 py-1 rounded-full transition border border-green-300">🏆 Mundiales por País</button>
+                    <button onclick="sendQuickReply('subcampeones')" class="bg-green-100 hover:bg-green-200 text-green-800 text-xs font-bold px-3 py-1 rounded-full transition border border-green-300">💔 Subcampeones</button>
+                    <button onclick="sendQuickReply('goleadores')" class="bg-green-100 hover:bg-green-200 text-green-800 text-xs font-bold px-3 py-1 rounded-full transition border border-green-300">👟 Goleadores</button>
+                    <button onclick="sendQuickReply('curiosidades')" class="bg-green-100 hover:bg-green-200 text-green-800 text-xs font-bold px-3 py-1 rounded-full transition border border-green-300">💡 Curiosidades</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Zona de Input -->
+    <footer class="bg-white p-4 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] border-t border-gray-200">
+        <form id="chat-form" class="max-w-4xl mx-auto flex gap-2 relative">
+            <input 
+                type="text" 
+                id="user-input" 
+                class="flex-1 bg-gray-100 text-gray-800 rounded-full py-3 px-6 focus:outline-none focus:ring-2 focus:ring-green-500 border border-gray-300 text-sm md:text-base transition-all"
+                placeholder="Ej: ¿Cuáles eran los grupos de 1970? o Semifinal de 1982..."
+                autocomplete="off"
+                required
+            >
+            <button 
+                type="submit" 
+                class="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition-transform transform hover:scale-105 active:scale-95"
+            >
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </form>
+    </footer>
+
+    <script>
+        // Bases de Datos Específicas para Consultas Exactas por Año
+        
+        const sedesData = {
+            "1930": { country: "🇺🇾 Uruguay", region: "Sudamérica" },
+            "1934": { country: "🇮🇹 Italia", region: "Europa" },
+            "1938": { country: "🇫🇷 Francia", region: "Europa" },
+            "1950": { country: "🇧🇷 Brasil", region: "Sudamérica" },
+            "1954": { country: "🇨🇭 Suiza", region: "Europa" },
+            "1958": { country: "🇸🇪 Suecia", region: "Europa" },
+            "1962": { country: "🇨🇱 Chile", region: "Sudamérica" },
+            "1966": { country: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra", region: "Europa" },
+            "1970": { country: "🇲🇽 México", region: "Norteamérica" },
+            "1974": { country: "🇩🇪 Alemania Occidental", region: "Europa" },
+            "1978": { country: "🇦🇷 Argentina", region: "Sudamérica" },
+            "1982": { country: "🇪🇸 España", region: "Europa" },
+            "1986": { country: "🇲🇽 México", region: "Norteamérica" },
+            "1990": { country: "🇮🇹 Italia", region: "Europa" },
+            "1994": { country: "🇺🇸 Estados Unidos", region: "Norteamérica" },
+            "1998": { country: "🇫🇷 Francia", region: "Europa" },
+            "2002": { country: "🇰🇷 Corea del Sur / 🇯🇵 Japón", region: "Asia" },
+            "2006": { country: "🇩🇪 Alemania", region: "Europa" },
+            "2010": { country: "🇿🇦 Sudáfrica", region: "África" },
+            "2014": { country: "🇧🇷 Brasil", region: "Sudamérica" },
+            "2018": { country: "🇷🇺 Rusia", region: "Europa" },
+            "2022": { country: "🇶🇦 Qatar", region: "Asia (Medio Oriente)" },
+            "2026": { country: "🇨🇦 Canadá / 🇲🇽 México / 🇺🇸 Estados Unidos", region: "Norteamérica" },
+            "2030": { country: "🇪🇸 España / 🇵🇹 Portugal / 🇲🇦 Marruecos", region: "Europa / África" },
+            "2034": { country: "🇸🇦 Arabia Saudita", region: "Asia" }
+        };
+
+        const finalsData = {
+            "1930": { champion: "🇺🇾 Uruguay", result: "4 - 2", runnerUp: "🇦🇷 Argentina", details: "Primera final de la historia.", scorers: "URU: Dorado, Cea, Iriarte, Castro | ARG: Peucelle, Stábile." },
+            "1934": { champion: "🇮🇹 Italia", result: "2 - 1", runnerUp: "🇨🇭 Checoslovaquia", details: "Se definió en la prórroga.", scorers: "ITA: Orsi, Schiavio | TCH: Puč." },
+            "1938": { champion: "🇮🇹 Italia", result: "4 - 2", runnerUp: "🇭🇺 Hungría", details: "Bicampeonato italiano.", scorers: "ITA: Colaussi (2), Piola (2) | HUN: Titkos, Sárosi." },
+            "1950": { champion: "🇺🇾 Uruguay", result: "2 - 1", runnerUp: "🇧🇷 Brasil", details: "El famoso 'Maracanazo' (Partido decisivo del cuadrangular final).", scorers: "URU: Schiaffino, Ghiggia | BRA: Friaça." },
+            "1954": { champion: "🇩🇪 Alemania Federal", result: "3 - 2", runnerUp: "🇭🇺 Hungría", details: "Conocido como 'El Milagro de Berna'.", scorers: "GER: Morlock, Rahn (2) | HUN: Puskás, Czibor." },
+            "1958": { champion: "🇧🇷 Brasil", result: "5 - 2", runnerUp: "🇸🇪 Suecia", details: "Mayor cantidad de goles en una final (7). Nace Pelé.", scorers: "BRA: Vavá (2), Pelé (2), Zagallo | SWE: Liedholm, Simonsson." },
+            "1962": { champion: "🇧🇷 Brasil", result: "3 - 1", runnerUp: "🇨🇭 Checoslovaquia", details: "Brasil bicampeón sin Pelé (estaba lesionado).", scorers: "BRA: Amarildo, Zito, Vavá | TCH: Masopust." },
+            "1966": { champion: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra", result: "4 - 2", runnerUp: "🇩🇪 Alemania Federal", details: "Definido en prórroga con un polémico 'gol fantasma'.", scorers: "ENG: Hurst (3), Peters | GER: Haller, Weber." },
+            "1970": { champion: "🇧🇷 Brasil", result: "4 - 1", runnerUp: "🇮🇹 Italia", details: "Brasil se queda con la copa Jules Rimet definitiva.", scorers: "BRA: Pelé, Gérson, Jairzinho, Carlos Alberto | ITA: Boninsegna." },
+            "1974": { champion: "🇩🇪 Alemania Federal", result: "2 - 1", runnerUp: "🇳🇱 Países Bajos", details: "Alemania frena a la 'Naranja Mecánica' de Cruyff.", scorers: "GER: Breitner, Müller | NED: Neeskens." },
+            "1978": { champion: "🇦🇷 Argentina", result: "3 - 1", runnerUp: "🇳🇱 Países Bajos", details: "Definido en prórroga; primer título argentino.", scorers: "ARG: Kempes (2), Bertoni | NED: Nanninga." },
+            "1982": { champion: "🇮🇹 Italia", result: "3 - 1", runnerUp: "🇩🇪 Alemania Federal", details: "Histórico torneo del goleador Paolo Rossi.", scorers: "ITA: Rossi, Tardelli, Altobelli | GER: Breitner." },
+            "1986": { champion: "🇦🇷 Argentina", result: "3 - 2", runnerUp: "🇩🇪 Alemania Federal", details: "La consagración de Diego Armando Maradona.", scorers: "ARG: Brown, Valdano, Burruchaga | GER: Rummenigge, Völler." },
+            "1990": { champion: "🇩🇪 Alemania", result: "1 - 0", runnerUp: "🇦🇷 Argentina", details: "Se definió con un penal polémico cerca del final.", scorers: "GER: Andreas Brehme (penal)." },
+            "1994": { champion: "🇧🇷 Brasil", result: "0 - 0 (3-2 pen.)", runnerUp: "🇮🇹 Italia", details: "Primera final de la historia definida por penaltis.", scorers: "Ninguno en tiempo regular. El fallo de Roberto Baggio es histórico." },
+            "1998": { champion: "🇫🇷 Francia", result: "3 - 0", runnerUp: "🇧🇷 Brasil", details: "Zidane brilla con dos goles de cabeza.", scorers: "FRA: Zidane (2), Petit." },
+            "2002": { champion: "🇧🇷 Brasil", result: "2 - 0", runnerUp: "🇩🇪 Alemania", details: "Ronaldo 'El Fenómeno' anota el doblete del triunfo.", scorers: "BRA: Ronaldo (2)." },
+            "2006": { champion: "🇮🇹 Italia", result: "1 - 1 (5-3 pen.)", runnerUp: "🇫🇷 Francia", details: "Recordada por el cabezazo de Zidane a Materazzi.", scorers: "ITA: Materazzi | FRA: Zidane (penal)." },
+            "2010": { champion: "🇪🇸 España", result: "1 - 0", runnerUp: "🇳🇱 Países Bajos", details: "Gol de Andrés Iniesta en la prórroga (minuto 116).", scorers: "ESP: Andrés Iniesta." },
+            "2014": { champion: "🇩🇪 Alemania", result: "1 - 0", runnerUp: "🇦🇷 Argentina", details: "Gol de Mario Götze en el minuto 113 de la prórroga.", scorers: "GER: Mario Götze." },
+            "2018": { champion: "🇫🇷 Francia", result: "4 - 2", runnerUp: "🇭🇷 Croacia", details: "Francia gana su segunda estrella con un Mbappé estelar.", scorers: "FRA: Mandžukić (autogol), Griezmann (p), Pogba, Mbappé | CRO: Perišić, Mandžukić." },
+            "2022": { champion: "🇦🇷 Argentina", result: "3 - 3 (4-2 pen.)", runnerUp: "🇫🇷 Francia", details: "Considerada por muchos la mejor final de la historia.", scorers: "ARG: Messi (2), Di María | FRA: Mbappé (3)." }
+        };
+
+        const titulosData = {
+            "brasil": { flag: "🇧🇷", count: 5, years: "1958, 1962, 1970, 1994, 2002" },
+            "alemania": { flag: "🇩🇪", count: 4, years: "1954, 1974, 1990, 2014" },
+            "italia": { flag: "🇮🇹", count: 4, years: "1934, 1938, 1982, 2006" },
+            "argentina": { flag: "🇦🇷", count: 3, years: "1978, 1986, 2022" },
+            "francia": { flag: "🇫🇷", count: 2, years: "1998, 2018" },
+            "uruguay": { flag: "🇺🇾", count: 2, years: "1930, 1950" },
+            "inglaterra": { flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", count: 1, years: "1966" },
+            "españa": { flag: "🇪🇸", count: 1, years: "2010" }
+        };
+
+        // Base de Datos de la composición de grupos por edición
+        const gruposData = {
+            "1930": {
+                "Grupo 1": ["Argentina 🇦🇷", "Chile 🇨🇱", "Francia 🇫🇷", "México 🇲🇽"],
+                "Grupo 2": ["Yugoslavia 🫅", "Brasil 🇧🇷", "Bolivia 🇧🇴"],
+                "Grupo 3": ["Uruguay 🇺🇾", "Rumanía 🇷🇴", "Perú 🇵🇪"],
+                "Grupo 4": ["Estados Unidos 🇺🇸", "Paraguay 🇵🇾", "Bélgica 🇧🇪"]
+            },
+            "1950": {
+                "Grupo 1": ["Brasil 🇧🇷", "Yugoslavia 🫅", "Suiza 🇨🇭", "México 🇲🇽"],
+                "Grupo 2": ["España 🇪🇸", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Chile 🇨🇱", "Estados Unidos 🇺🇸"],
+                "Grupo 3": ["Suecia 🇸🇪", "Italia 🇮🇹", "Paraguay 🇵🇾"],
+                "Grupo 4": ["Uruguay 🇺🇾", "Bolivia 🇧🇴 (Grupo de 2 equipos)"]
+            },
+            "1954": {
+                "Grupo A": ["Brasil 🇧🇷", "Yugoslavia 🫅", "Francia 🇫🇷", "México 🇲🇽"],
+                "Grupo B": ["Hungría 🇭🇺", "Alemania Fed. 🇩🇪", "Turquía 🇹🇷", "Corea del Sur 🇰🇷"],
+                "Grupo C": ["Austria 🇦🇹", "Uruguay 🇺🇾", "Checoslovaquia 🇨🇭", "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿"],
+                "Grupo D": ["Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Italia 🇮🇹", "Suiza 🇨🇭", "Bélgica 🇧🇪"]
+            },
+            "1958": {
+                "Grupo A": ["Alemania Fed. 🇩🇪", "Irlanda del N. 🇮🇪", "Checoslovaquia 🇨🇭", "Argentina 🇦🇷"],
+                "Grupo B": ["Francia 🇫🇷", "Yugoslavia 🫅", "Paraguay 🇵🇾", "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿"],
+                "Grupo C": ["Suecia 🇸🇪", "Gales 🏴󠁧󠁢󠁷󠁬󠁳󠁿", "Hungría 🇭🇺", "México 🇲🇽"],
+                "Grupo D": ["Brasil 🇧🇷", "Unión Soviética 🇷🇺", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Austria 🇦🇹"]
+            },
+            "1962": {
+                "Grupo A": ["Unión Soviética 🇷🇺", "Yugoslavia 🫅", "Uruguay 🇺🇾", "Colombia 🇨🇴"],
+                "Grupo B": ["Chile 🇨🇱", "Alemania Fed. 🇩🇪", "Italia 🇮🇹", "Suiza 🇨🇭"],
+                "Grupo C": ["Brasil 🇧🇷", "Checoslovaquia 🇨🇭", "México 🇲🇽", "España 🇪🇸"],
+                "Grupo D": ["Hungría 🇭🇺", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Argentina 🇦🇷", "Bulgaria 🇧🇺"]
+            },
+            "1966": {
+                "Grupo A": ["Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Uruguay 🇺🇾", "México 🇲🇽", "Francia 🇫🇷"],
+                "Grupo B": ["Alemania Fed. 🇩🇪", "Argentina 🇦🇷", "España 🇪🇸", "Suiza 🇨🇭"],
+                "Grupo C": ["Portugal 🇵🇹", "Hungría 🇭🇺", "Brasil 🇧🇷", "Bulgaria 🇧🇺"],
+                "Grupo D": ["Unión Soviética 🇷🇺", "Corea del Norte 🇰🇵", "Italia 🇮🇹", "Chile 🇨🇱"]
+            },
+            "1970": {
+                "Grupo A": ["Unión Soviética 🇷🇺", "México 🇲🇽", "Bélgica 🇧🇪", "El Salvador 🇸🇻"],
+                "Grupo B": ["Italia 🇮🇹", "Uruguay 🇺🇾", "Suecia 🇸🇪", "Israel 🇮🇱"],
+                "Grupo C": ["Brasil 🇧🇷", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Rumanía 🇷🇴", "Checoslovaquia 🇨🇭"],
+                "Grupo D": ["Alemania Fed. 🇩🇪", "Perú 🇵🇪", "Bulgaria 🇧🇺", "Marruecos 🇲🇦"]
+            },
+            "1974": {
+                "Grupo 1": ["Alemania Dem. 🇩🇪", "Alemania Fed. 🇩🇪", "Chile 🇨🇱", "Australia 🇦🇺"],
+                "Grupo 2": ["Yugoslavia 🫅", "Brasil 🇧🇷", "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿", "Zaire 🇿🇦"],
+                "Grupo 3": ["Países Bajos 🇳🇱", "Suecia 🇸🇪", "Bulgaria 🇧🇺", "Uruguay 🇺🇾"],
+                "Grupo 4": ["Polonia 🇵🇱", "Argentina 🇦🇷", "Italia 🇮🇹", "Haití 🇭🇹"]
+            },
+            "1978": {
+                "Grupo 1": ["Italia 🇮🇹", "Argentina 🇦🇷", "Francia 🇫🇷", "Hungría 🇭🇺"],
+                "Grupo 2": ["Polonia 🇵🇱", "Alemania Fed. 🇩🇪", "Túnez 🇹🇳", "México 🇲🇽"],
+                "Grupo 3": ["Austria 🇦🇹", "Brasil 🇧🇷", "España 🇪🇸", "Suecia 🇸🇪"],
+                "Grupo 4": ["Perú 🇵🇪", "Países Bajos 🇳🇱", "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿", "Irán 🇮🇷"]
+            },
+            "1982": {
+                "Grupo 1": ["Polonia 🇵🇱", "Italia 🇮🇹", "Camerún 🇨🇲", "Perú 🇵🇪"],
+                "Grupo 2": ["Alemania Fed. 🇩🇪", "Austria 🇦🇹", "Argelia 🇩🇿", "Chile 🇨🇱"],
+                "Grupo 3": ["Bélgica 🇧🇪", "Argentina 🇦🇷", "Hungría 🇭🇺", "El Salvador 🇸🇻"],
+                "Grupo 4": ["Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Francia 🇫🇷", "Checoslovaquia 🇨🇭", "Kuwait 🇰🇼"],
+                "Grupo 5": ["Irlanda del N. 🇮🇪", "España 🇪🇸", "Yugoslavia 🫅", "Honduras 🇭🇳"],
+                "Grupo 6": ["Brasil 🇧🇷", "Unión Soviética 🇷🇺", "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿", "Nueva Zelanda 🇳🇿"]
+            },
+            "1986": {
+                "Grupo A": ["Argentina 🇦🇷", "Italia 🇮🇹", "Bulgaria 🇧🇺", "Corea del Sur 🇰🇷"],
+                "Grupo B": ["México 🇲🇽", "Paraguay 🇵🇾", "Bélgica 🇧🇪", "Irak 🇮🇶"],
+                "Grupo C": ["Unión Soviética 🇷🇺", "Francia 🇫🇷", "Hungría 🇭🇺", "Canadá 🇨🇦"],
+                "Grupo D": ["Brasil 🇧🇷", "España 🇪🇸", "Irlanda del N. 🇮🇪", "Argelia 🇩🇿"],
+                "Grupo E": ["Dinamarca 🇩🇰", "Alemania Fed. 🇩🇪", "Uruguay 🇺🇾", "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿"],
+                "Grupo F": ["Marruecos 🇲🇦", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Polonia 🇵🇱", "Portugal 🇵🇹"]
+            },
+            "1990": {
+                "Grupo A": ["Italia 🇮🇹", "Checoslovaquia 🇨🇭", "Austria 🇦🇹", "Estados Unidos 🇺🇸"],
+                "Grupo B": ["Camerún 🇨🇲", "Rumanía 🇷🇴", "Argentina 🇦🇷", "Unión Soviética 🇷🇺"],
+                "Grupo C": ["Brasil 🇧🇷", "Costa Rica 🇨🇷", "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿", "Suecia 🇸🇪"],
+                "Grupo D": ["Alemania 🇩🇪", "Yugoslavia 🫅", "Colombia 🇨🇴", "Emiratos Árabes 🇦🇪"],
+                "Grupo E": ["España 🇪🇸", "Bélgica 🇧🇪", "Uruguay 🇺🇾", "Corea del Sur 🇰🇷"],
+                "Grupo F": ["Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Irlanda 🇮🇪", "Países Bajos 🇳🇱", "Egipto 🇪🇬"]
+            },
+            "1994": {
+                "Grupo A": ["Rumanía 🇷🇴", "Suiza 🇨🇭", "Estados Unidos 🇺🇸", "Colombia 🇨🇴"],
+                "Grupo B": ["Brasil 🇧🇷", "Suecia 🇸🇪", "Rusia 🇷🇺", "Camerún 🇨🇲"],
+                "Grupo C": ["Alemania 🇩🇪", "España 🇪🇸", "Corea del Sur 🇰🇷", "Bolivia 🇧🇴"],
+                "Grupo D": ["Nigeria 🇳🇬", "Bulgaria 🇧🇺", "Argentina 🇦🇷", "Grecia 🇬🇷"],
+                "Grupo E": ["México 🇲🇽", "Irlanda 🇮🇪", "Italia 🇮🇹", "Noruega 🇳🇴"],
+                "Grupo F": ["Países Bajos 🇳🇱", "Arabia Saudita 🇸🇦", "Bélgica 🇧🇪", "Marruecos 🇲🇦"]
+            },
+            "1998": {
+                "Grupo A": ["Brasil 🇧🇷", "Noruega 🇳🇴", "Marruecos 🇲🇦", "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿"],
+                "Grupo B": ["Italia 🇮🇹", "Chile 🇨🇱", "Austria 🇦🇹", "Camerún 🇨🇲"],
+                "Grupo C": ["Francia 🇫🇷", "Dinamarca 🇩🇰", "Sudáfrica 🇿🇦", "Arabia Saudita 🇸🇦"],
+                "Grupo D": ["Nigeria 🇳🇬", "Paraguay 🇵🇾", "España 🇪🇸", "Bulgaria 🇧🇺"],
+                "Grupo E": ["Países Bajos 🇳🇱", "México 🇲🇽", "Bélgica 🇧🇪", "Corea del Sur 🇰🇷"],
+                "Grupo F": ["Alemania 🇩🇪", "Yugoslavia 🫅", "Irán 🇮🇷", "Estados Unidos 🇺🇸"],
+                "Grupo G": ["Rumanía 🇷🇴", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Colombia 🇨🇴", "Túnez 🇹🇳"],
+                "Grupo H": ["Argentina 🇦🇷", "Costa Rica 🇨🇷", "Jamaica 🇯🇲", "Japón 🇯🇵"]
+            },
+            "2002": {
+                "Grupo A": ["Dinamarca 🇩🇰", "Suecia 🇸🇪", "Uruguay 🇺🇾", "Francia 🇫🇷"],
+                "Grupo B": ["España 🇪🇸", "Paraguay 🇵🇾", "Sudáfrica 🇿🇦", "Eslovenia 🇸🇮"],
+                "Grupo C": ["Brasil 🇧🇷", "Turquía 🇹🇷", "Costa Rica 🇨🇷", "China 🇨🇳"],
+                "Grupo D": ["Corea del Sur 🇰🇷", "Estados Unidos 🇺🇸", "Portugal 🇵🇹", "Polonia 🇵🇱"],
+                "Grupo E": ["Alemania 🇩🇪", "Irlanda 🇮🇪", "Camerún 🇨🇲", "Arabia Saudita 🇸🇦"],
+                "Grupo F": ["Suecia 🇸🇪", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Argentina 🇦🇷", "Nigeria 🇳🇬"],
+                "Grupo G": ["México 🇲🇽", "Italia 🇮🇹", "Costa Rica 🇨🇷", "Ecuador 🇪🇨"],
+                "Grupo H": ["Japón 🇯🇵", "Bélgica 🇧🇪", "Rusia 🇷🇺", "Túnez 🇹🇳"]
+            },
+            "2006": {
+                "Grupo A": ["Alemania 🇩🇪", "Ecuador 🇪🇨", "Polonia 🇵🇱", "Costa Rica 🇨🇷"],
+                "Grupo B": ["Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Suecia 🇸🇪", "Paraguay 🇵🇾", "Trinidad y Tobago 🇹🇹"],
+                "Grupo C": ["Argentina 🇦🇷", "Países Bajos 🇳🇱", "Costa de Marfil 🇨🇮", "Serbia 🇷🇸"],
+                "Grupo D": ["Portugal 🇵🇹", "México 🇲🇽", "Angola 🇦🇴", "Irán 🇮🇷"],
+                "Grupo E": ["Italia 🇮🇹", "Ghana 🇬🇭", "Chequia 🇨🇿", "Estados Unidos 🇺🇸"],
+                "Grupo F": ["Brasil 🇧🇷", "Australia 🇦🇺", "Croacia 🇭🇷", "Japón 🇯🇵"],
+                "Grupo G": ["Francia 🇫🇷", "Togo 🇹🇬", "Corea del Sur 🇰🇷", "Suiza 🇨🇭"],
+                "Grupo H": ["España 🇪🇸", "Ucrania 🇺🇦", "Túnez 🇹🇳", "Arabia Saudita 🇸🇦"]
+            },
+            "2010": {
+                "Grupo A": ["Uruguay 🇺🇾", "México 🇲🇽", "Sudáfrica 🇿🇦", "Francia 🇫🇷"],
+                "Grupo B": ["Argentina 🇦🇷", "Corea del Sur 🇰🇷", "Grecia 🇬🇷", "Nigeria 🇳🇬"],
+                "Grupo C": ["Estados Unidos 🇺🇸", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Eslovenia 🇸🇮", "Argelia 🇩🇿"],
+                "Grupo D": ["Alemania 🇩🇪", "Ghana 🇬🇭", "Serbia 🇷🇸", "Australia 🇦🇺"],
+                "Grupo E": ["Países Bajos 🇳🇱", "Japón 🇯🇵", "Dinamarca 🇩🇰", "Camerún 🇨🇲"],
+                "Grupo F": ["Paraguay 🇵🇾", "Eslovaquia 🇸🇰", "Nueva Zelanda 🇳🇿", "Italia 🇮🇹"],
+                "Grupo G": ["Brasil 🇧🇷", "Portugal 🇵🇹", "Costa de Marfil 🇨🇮", "Corea del Norte 🇰🇵"],
+                "Grupo H": ["España 🇪🇸", "Chile 🇨🇱", "Suiza 🇨🇭", "Honduras 🇭🇳"]
+            },
+            "2014": {
+                "Grupo A": ["Brasil 🇧🇷", "México 🇲🇽", "Croacia 🇭🇷", "Camerún 🇨🇲"],
+                "Grupo B": ["Países Bajos 🇳🇱", "Chile 🇨🇱", "España 🇪🇸", "Australia 🇦🇺"],
+                "Grupo C": ["Colombia 🇨🇴", "Grecia 🇬🇷", "Costa de Marfil 🇨🇮", "Japón 🇯🇵"],
+                "Grupo D": ["Costa Rica 🇨🇷", "Uruguay 🇺🇾", "Italia 🇮🇹", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿"],
+                "Grupo E": ["Francia 🇫🇷", "Suiza 🇨🇭", "Ecuador 🇪🇨", "Honduras 🇭🇳"],
+                "Grupo F": ["Argentina 🇦🇷", "Nigeria 🇳🇬", "Bosnia y Herzegovina 🇧🇦", "Irán 🇮🇷"],
+                "Grupo G": ["Alemania 🇩🇪", "Estados Unidos 🇺🇸", "Portugal 🇵🇹", "Ghana 🇬🇭"],
+                "Grupo H": ["Bélgica 🇧🇪", "Argelia 🇩🇿", "Rusia 🇷🇺", "Corea del Sur 🇰🇷"]
+            },
+            "2018": {
+                "Grupo A": ["Uruguay 🇺🇾", "Rusia 🇷🇺", "Arabia Saudita 🇸🇦", "Egipto 🇪🇬"],
+                "Grupo B": ["España 🇪🇸", "Portugal 🇵🇹", "Irán 🇮🇷", "Marruecos 🇲🇦"],
+                "Grupo C": ["Francia 🇫🇷", "Dinamarca 🇩🇰", "Perú 🇵🇪", "Australia 🇦🇺"],
+                "Grupo D": ["Croacia 🇭🇷", "Argentina 🇦🇷", "Nigeria 🇳🇬", "Islandia 🇮🇸"],
+                "Grupo E": ["Brasil 🇧🇷", "Suiza 🇨🇭", "Costa Rica 🇨🇷", "Serbia 🇷🇸"],
+                "Grupo F": ["Suecia 🇸🇪", "México 🇲🇽", "Corea del Sur 🇰🇷", "Alemania 🇩🇪"],
+                "Grupo G": ["Bélgica 🇧🇪", "Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Túnez 🇹🇳", "Panamá 🇵🇦"],
+                "Grupo H": ["Colombia 🇨🇴", "Japón 🇯🇵", "Senegal 🇸🇳", "Polonia 🇵🇱"]
+            },
+            "2022": {
+                "Grupo A": ["Países Bajos 🇳🇱", "Senegal 🇸🇳", "Ecuador 🇪🇨", "Qatar 🇶🇦"],
+                "Grupo B": ["Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Estados Unidos 🇺🇸", "Irán 🇮🇷", "Gales 🏴󠁧󠁢󠁷󠁬󠁳󠁿"],
+                "Grupo C": ["Argentina 🇦🇷", "Polonia 🇵🇱", "México 🇲🇽", "Arabia Saudita 🇸🇦"],
+                "Grupo D": ["Francia 🇫🇷", "Australia 🇦🇺", "Túnez 🇹🇳", "Dinamarca 🇩🇰"],
+                "Grupo E": ["Japón 🇯🇵", "España 🇪🇸", "Alemania 🇩🇪", "Costa Rica 🇨🇷"],
+                "Grupo F": ["Marruecos 🇲🇦", "Croacia 🇭🇷", "Bélgica 🇧🇪", "Canadá 🇨🇦"],
+                "Grupo G": ["Brasil 🇧🇷", "Suiza 🇨🇭", "Camerún 🇨🇲", "Serbia 🇷🇸"],
+                "Grupo H": ["Portugal 🇵🇹", "Corea del Sur 🇰🇷", "Uruguay 🇺🇾", "Ghana 🇬🇭"]
+            },
+            "2026": {
+                "Grupo A": ["México 🇲🇽", "Sudáfrica 🇿🇦", "República de Corea 🇰🇷", "Chequia 🇨🇿"],
+                "Grupo B": ["Canadá 🇨🇦", "Bosnia y Herzegovina 🇧🇦", "Catar 🇶🇦", "Suiza 🇨🇭"],
+                "Grupo C": ["Brasil 🇧🇷", "Marruecos 🇲🇦", "Haití 🇭🇹", "Escocia 🏴󠁧󠁢󠁳󠁣󠁴󠁿"],
+                "Grupo D": ["Estados Unidos 🇺🇸", "Paraguay 🇵🇾", "Australia 🇦🇺", "Turquía 🇹🇷"],
+                "Grupo E": ["Alemania 🇩🇪", "Curazao 🇨🇼", "Costa de Marfil 🇨🇮", "Ecuador 🇪🇨"],
+                "Grupo F": ["Países Bajos 🇳🇱", "Japón 🇯🇵", "Suecia 🇸🇪", "Túnez 🇹🇳"],
+                "Grupo G": ["Bélgica 🇧🇪", "Egipto 🇪🇬", "RI de Irán 🇮🇷", "Nueva Zelanda 🇳🇿"],
+                "Grupo H": ["España 🇪🇸", "Cabo Verde 🇨🇻", "Arabia Saudí 🇸🇦", "Uruguay 🇺🇾"],
+                "Grupo I": ["Francia 🇫🇷", "Senegal 🇸🇳", "Irak 🇮🇶", "Noruega 🇳🇴"],
+                "Grupo J": ["Argentina 🇦🇷", "Argelia 🇩🇿", "Austria 🇦🇹", "Jordania 🇯🇴"],
+                "Grupo K": ["Portugal 🇵🇹", "RD Congo 🇨🇩", "Uzbekistán 🇺🇿", "Colombia 🇨🇴"],
+                "Grupo L": ["Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", "Croacia 🇭🇷", "Ghana 🇬🇭", "Panamá 🇵🇦"]
+            }
+        };
+
+        // Base de Datos de Partidos Legendarios de Rondas Eliminatorias
+        const partidosLeyenda = {
+            "8vos": [
+                { torneo: "Italia 1990", partido: "Argentina 🇦🇷 1 - 0 Brasil 🇧🇷", desc: "Un partido dominado por Brasil, pero definido por una jugada mágica de Maradona que terminó en gol de Claudio Caniggia." },
+                { torneo: "Estados Unidos 1994", partido: "Rumanía 🇷🇴 3 - 2 Argentina 🇦🇷", desc: "Considerado uno de los partidos más dinámicos de la historia, donde la Rumanía de Gheorghe Hagi eliminó a una Argentina golpeada por la suspensión de Maradona." },
+                { torneo: "Francia 1998", partido: "Argentina 🇦🇷 2 - 2 Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿 (4-3 pen.)", desc: "Famoso por el golazo de un joven Michael Owen, la expulsión de David Beckham y una definición por penaltis de infarto." }
+            ],
+            "cuartos": [
+                { torneo: "México 1986", partido: "Argentina 🇦🇷 2 - 1 Inglaterra 🏴󠁧󠁢󠁥󠁮󠁧󠁿", desc: "El partido más famoso de la historia de los Mundiales. Diego Maradona anotó 'La Mano de Dios' y, solo minutos después, el 'Gol del Siglo' dejando en el camino a medio equipo inglés." },
+                { torneo: "Sudáfrica 2010", partido: "Uruguay 🇺🇾 1 - 1 Ghana 🇬🇭 (4-2 pen.)", desc: "Dramatismo puro. Luis Suárez sacó un gol ghanés con la mano en el último minuto de la prórroga, Ghana falló el penalti y Sebastián Abreu anotó el penal decisivo 'a lo Panenka'." },
+                { torneo: "Brasil 2014", partido: "Países Bajos 🇳🇱 0 - 0 Costa Rica 🇨🇷 (4-3 pen.)", desc: "El día en que el técnico Louis van Gaal cambió al portero en el minuto 121 solo para la tanda de penaltis, convirtiendo a Tim Krul en el héroe de la noche." }
+            ],
+            "semis": [
+                { torneo: "México 1970", partido: "Italia 🇮🇹 4 - 3 Alemania Fed. 🇩🇪", desc: "Bautizado mundialmente como 'El Partido del Siglo'. Se anotaron 5 goles únicamente durante el tiempo de prórroga y Franz Beckenbauer jugó con el hombro dislocado y vendado." },
+                { torneo: "España 1982", partido: "Alemania Fed. 🇩🇪 3 - 3 Francia 🇫🇷 (5-4 pen.)", desc: "La primera vez que una semifinal se definió por penaltis, marcada por la impresionante remontada alemana tras ir perdiendo 3-1 en la prórroga." },
+                { torneo: "Brasil 2014", partido: "Alemania 🇩🇪 7 - 1 Brasil 🇧🇷", desc: "El mayor colapso en la historia del fútbol moderno, conocido como el 'Mineirazo', donde Alemania destrozó al anfitrión en su propia casa." }
+            ]
+        };
+
+        // Base de Datos General (Simulación de IA)
+        const knowledgeBase = [
+            {
+                keywords: ['campeon', 'campeones', 'gano', 'ganadores', 'titulos', 'rey', 'pentacampeon'],
+                response: `
+                    <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-trophy mr-2"></i>El Rey de las Copas del Mundo</h3>
+                    <p class="mb-3 text-gray-700">El país que ha ganado más Copas del Mundo es <strong>Brasil</strong>, con un total de <strong>5 campeonatos</strong> (por eso les llaman el Pentacampeón).</p>
+                    <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm mt-4">
+                        <table class="w-full text-sm text-left table-auto">
+                            <thead><tr><th class="px-4 py-2">País</th><th class="px-4 py-2">Títulos</th><th class="px-4 py-2">Años de los Campeonatos</th></tr></thead>
+                            <tbody>
+                                <tr><td class="px-4 py-2 font-bold text-yellow-600">🇧🇷 Brasil</td><td class="px-4 py-2 font-bold text-lg">5</td><td class="px-4 py-2">1958, 1962, 1970, 1994, 2002</td></tr>
+                                <tr><td class="px-4 py-2 font-semibold text-gray-800">🇩🇪 Alemania</td><td class="px-4 py-2 font-bold">4</td><td class="px-4 py-2">1954, 1974, 1990, 2014</td></tr>
+                                <tr><td class="px-4 py-2 font-semibold text-blue-700">🇮🇹 Italia</td><td class="px-4 py-2 font-bold">4</td><td class="px-4 py-2">1934, 1938, 1982, 2006</td></tr>
+                                <tr><td class="px-4 py-2 font-semibold text-sky-500">🇦🇷 Argentina</td><td class="px-4 py-2 font-bold">3</td><td class="px-4 py-2">1978, 1986, 2022</td></tr>
+                                <tr><td class="px-4 py-2 font-semibold text-blue-800">🇫🇷 Francia</td><td class="px-4 py-2 font-bold">2</td><td class="px-4 py-2">1998, 2018</td></tr>
+                                <tr><td class="px-4 py-2 font-semibold text-sky-400">🇺🇾 Uruguay</td><td class="px-4 py-2 font-bold">2</td><td class="px-4 py-2">1930, 1950</td></tr>
+                                <tr><td class="px-4 py-2 font-semibold text-red-700">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra</td><td class="px-4 py-2 font-bold">1</td><td class="px-4 py-2">1966</td></tr>
+                                <tr><td class="px-4 py-2 font-semibold text-red-600">🇪🇸 España</td><td class="px-4 py-2 font-bold">1</td><td class="px-4 py-2">2010</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                keywords: ['mas finales', 'finales jugadas', 'equipos con mas finales'],
+                response: `
+                    <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-list-ol mr-2"></i>Los Equipos con Más Finales Jugadas</h3>
+                    <p class="text-gray-700 mb-3 text-sm">Llegar a una final es extremadamente difícil, pero estas potencias dominan el historial:</p>
+                    <ul class="space-y-3 text-sm text-gray-700">
+                        <li class="bg-gray-50 p-2 rounded border-l-4 border-gray-500">
+                            <strong>🇩🇪 Alemania (8 finales):</strong> Es el país que más finales ha disputado. Ganó 4 y perdió 4.
+                        </li>
+                        <li class="bg-yellow-50 p-2 rounded border-l-4 border-yellow-400">
+                            <strong>🇧🇷 Brasil (7 finales*):</strong> Ganó 5. <em>(*Nota: En 1950 no hubo final oficial, sino un cuadrangular, pero el Brasil 1-2 Uruguay se cuenta históricamente como su otra final).</em>
+                        </li>
+                        <li class="bg-blue-50 p-2 rounded border-l-4 border-blue-500">
+                            <strong>🇮🇹 Italia (6 finales):</strong> Ganó 4 y perdió 2 (ambas contra Brasil en 1970 y 1994).
+                        </li>
+                        <li class="bg-sky-50 p-2 rounded border-l-4 border-sky-400">
+                            <strong>🇦🇷 Argentina (6 finales):</strong> Ganó 3 y perdió 3.
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                keywords: ['repetidas', 'finales repetidas', 'clasicos'],
+                response: `
+                    <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-handshake mr-2"></i>Las Finales Más Repetidas</h3>
+                    <p class="text-gray-700 mb-3 text-sm">Rivalidades clásicas que han definido títulos en más de una ocasión:</p>
+                    <ul class="space-y-3 text-sm text-gray-700">
+                        <li class="bg-white p-3 rounded shadow-sm border border-gray-200">
+                            <strong class="text-lg text-gray-800">🇩🇪 Alemania vs. Argentina 🇦🇷 (3 veces)</strong><br>
+                            Es la final más repetida de la historia. Argentina ganó la primera en <b>México 1986</b>. Alemania se vengó en <b>Italia 1990</b> y repitió la dosis en <b>Brasil 2014</b>.
+                        </li>
+                        <li class="bg-white p-3 rounded shadow-sm border border-gray-200">
+                            <strong class="text-lg text-gray-800">🇧🇷 Brasil vs. Italia 🇮🇹 (2 veces)</strong><br>
+                            Dos gigantes. En <b>México 1970</b> ganó el Brasil de Pelé. En <b>Estados Unidos 1994</b>, Brasil ganó en la primera tanda de penaltis de una final.
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                keywords: ['subcampeon', 'subcampeones', 'sin corona', 'holanda', 'paises bajos', 'triste'],
+                response: `
+                    <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-heart-broken mr-2"></i>El Dato Triste: Los Subcampeones sin Corona</h3>
+                    <p class="text-gray-700 mb-3">Hay equipos que llegaron al último partido pero nunca han podido levantar el trofeo.</p>
+                    <div class="bg-orange-50 p-4 rounded border-l-4 border-orange-500 shadow-sm text-sm text-gray-800">
+                        El caso más famoso es el de <strong>🇳🇱 Países Bajos (Holanda)</strong>. Tienen el doloroso récord de haber jugado <b>3 finales y haberlas perdido todas</b> (1974 contra Alemania, 1978 contra Argentina y 2010 contra España). Por eso se ganaron el apodo del "campeón sin corona".<br><br>
+                        Otros equipos que llegaron a la final pero no la ganaron son:<br>
+                        • 🇨🇭 Checoslovaquia (2 veces)<br>
+                        • 🇭🇺 Hungría (2 veces)<br>
+                        • 🇸🇪 Suecia (1 vez)<br>
+                        • 🇭🇷 Croacia (1 vez en 2018)
+                    </div>
+                `
+            },
+            {
+                keywords: ['todas las finales', 'historial de finales', 'lista de finales'],
+                response: `
+                    <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-list-alt mr-2"></i>Historial de Finales (Resumen)</h3>
+                    <p class="text-gray-700 mb-2 text-sm">El registro de partidos por el título. <em>(Recuerda que puedes preguntarme por el año específico de una final para ver quiénes anotaron)</em>.</p>
+                    <div class="overflow-y-auto max-h-64 rounded-lg border border-gray-200 shadow-sm mb-4">
+                        <table class="w-full text-xs text-left table-auto relative">
+                            <thead class="sticky top-0 shadow-sm"><tr><th class="px-2 py-2">Año</th><th class="px-2 py-2">Campeón</th><th class="px-2 py-2">Res.</th><th class="px-2 py-2">Subcampeón</th></tr></thead>
+                            <tbody>
+                                <tr><td class="px-2 py-1">1930</td><td class="px-2 py-1 font-bold">🇺🇾 URU</td><td class="px-2 py-1">4-2</td><td class="px-2 py-1">🇦🇷 ARG</td></tr>
+                                <tr><td class="px-2 py-1">1934</td><td class="px-2 py-1 font-bold">🇮🇹 ITA</td><td class="px-2 py-1">2-1</td><td class="px-2 py-1">🇨🇭 TCH</td></tr>
+                                <tr><td class="px-2 py-1">1938</td><td class="px-2 py-1 font-bold">🇮🇹 ITA</td><td class="px-2 py-1">4-2</td><td class="px-2 py-1">🇭🇺 HUN</td></tr>
+                                <tr><td class="px-2 py-1">1950</td><td class="px-2 py-1 font-bold">🇺🇾 URU</td><td class="px-2 py-1">2-1</td><td class="px-2 py-1">🇧🇷 BRA</td></tr>
+                                <tr><td class="px-2 py-1">1954</td><td class="px-2 py-1 font-bold">🇩🇪 GER</td><td class="px-2 py-1">3-2</td><td class="px-2 py-1">🇭🇺 HUN</td></tr>
+                                <tr><td class="px-2 py-1">1958</td><td class="px-2 py-1 font-bold">🇧🇷 BRA</td><td class="px-2 py-1">5-2</td><td class="px-2 py-1">🇸🇪 SWE</td></tr>
+                                <tr><td class="px-2 py-1">1962</td><td class="px-2 py-1 font-bold">🇧🇷 BRA</td><td class="px-2 py-1">3-1</td><td class="px-2 py-1">🇨🇭 TCH</td></tr>
+                                <tr><td class="px-2 py-1">1966</td><td class="px-2 py-1 font-bold">🏴󠁧󠁢󠁥󠁮󠁧󠁿 ENG</td><td class="px-2 py-1">4-2</td><td class="px-2 py-1">🇩🇪 GER</td></tr>
+                                <tr><td class="px-2 py-1">1970</td><td class="px-2 py-1 font-bold">🇧🇷 BRA</td><td class="px-2 py-1">4-1</td><td class="px-2 py-1">🇮🇹 ITA</td></tr>
+                                <tr><td class="px-2 py-1">1974</td><td class="px-2 py-1 font-bold">🇩🇪 GER</td><td class="px-2 py-1">2-1</td><td class="px-2 py-1">🇳🇱 NED</td></tr>
+                                <tr><td class="px-2 py-1">1978</td><td class="px-2 py-1 font-bold">🇦🇷 ARG</td><td class="px-2 py-1">3-1</td><td class="px-2 py-1">🇳🇱 NED</td></tr>
+                                <tr><td class="px-2 py-1">1982</td><td class="px-2 py-1 font-bold">🇮🇹 ITA</td><td class="px-2 py-1">3-1</td><td class="px-2 py-1">🇩🇪 GER</td></tr>
+                                <tr><td class="px-2 py-1">1986</td><td class="px-2 py-1 font-bold">🇦🇷 ARG</td><td class="px-2 py-1">3-2</td><td class="px-2 py-1">🇩🇪 GER</td></tr>
+                                <tr><td class="px-2 py-1">1990</td><td class="px-2 py-1 font-bold">🇩🇪 GER</td><td class="px-2 py-1">1-0</td><td class="px-2 py-1">🇦🇷 ARG</td></tr>
+                                <tr><td class="px-2 py-1">1994</td><td class="px-2 py-1 font-bold">🇧🇷 BRA</td><td class="px-2 py-1">0-0</td><td class="px-2 py-1">🇮🇹 ITA</td></tr>
+                                <tr><td class="px-2 py-1">1998</td><td class="px-2 py-1 font-bold">🇫🇷 FRA</td><td class="px-2 py-1">3-0</td><td class="px-2 py-1">🇧🇷 BRA</td></tr>
+                                <tr><td class="px-2 py-1">2002</td><td class="px-2 py-1 font-bold">🇧🇷 BRA</td><td class="px-2 py-1">2-0</td><td class="px-2 py-1">🇩🇪 GER</td></tr>
+                                <tr><td class="px-2 py-1">2006</td><td class="px-2 py-1 font-bold">🇮🇹 ITA</td><td class="px-2 py-1">1-1</td><td class="px-2 py-1">🇫🇷 FRA</td></tr>
+                                <tr><td class="px-2 py-1">2010</td><td class="px-2 py-1 font-bold">🇪🇸 ESP</td><td class="px-2 py-1">1-0</td><td class="px-2 py-1">🇳🇱 NED</td></tr>
+                                <tr><td class="px-2 py-1">2014</td><td class="px-2 py-1 font-bold">🇩🇪 GER</td><td class="px-2 py-1">1-0</td><td class="px-2 py-1">🇦🇷 ARG</td></tr>
+                                <tr><td class="px-2 py-1">2018</td><td class="px-2 py-1 font-bold">🇫🇷 FRA</td><td class="px-2 py-1">4-2</td><td class="px-2 py-1">🇭🇷 CRO</td></tr>
+                                <tr><td class="px-2 py-1">2022</td><td class="px-2 py-1 font-bold">🇦🇷 ARG</td><td class="px-2 py-1">3-3</td><td class="px-2 py-1">🇫🇷 FRA</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                keywords: ['cronologica', 'año por año', 'todos los campeones', 'lista completa'],
+                response: `
+                    <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-calendar-alt mr-2"></i>Lista Cronológica de Campeones</h3>
+                    <p class="text-gray-700 mb-2 text-sm">Desde 1930 hasta la actualidad, todos los campeones año por año:</p>
+                    <div class="overflow-y-auto max-h-64 rounded-lg border border-gray-200 shadow-sm mb-4">
+                        <table class="w-full text-xs text-left table-auto relative whitespace-nowrap">
+                            <thead class="sticky top-0 shadow-sm"><tr><th class="px-2 py-2">Año</th><th class="px-2 py-2">Campeón</th><th class="px-2 py-2">Res.</th><th class="px-2 py-2">Subcampeón</th><th class="px-2 py-2">Sede</th></tr></thead>
+                            <tbody>
+                                <tr><td class="px-2 py-1">1930</td><td class="px-2 py-1 font-bold text-sky-500">🇺🇾 Uruguay</td><td class="px-2 py-1">4-2</td><td class="px-2 py-1">🇦🇷 Argentina</td><td class="px-2 py-1">Uruguay</td></tr>
+                                <tr><td class="px-2 py-1">1934</td><td class="px-2 py-1 font-bold text-blue-700">🇮🇹 Italia</td><td class="px-2 py-1">2-1 (pró.)</td><td class="px-2 py-1">🇨🇭 Checoslovaquia</td><td class="px-2 py-1">Italia</td></tr>
+                                <tr><td class="px-2 py-1">1938</td><td class="px-2 py-1 font-bold text-blue-700">🇮🇹 Italia</td><td class="px-2 py-1">4-2</td><td class="px-2 py-1">🇭🇺 Hungría</td><td class="px-2 py-1">Francia</td></tr>
+                                <tr><td class="px-2 py-1 text-gray-500">1942/46</td><td class="px-2 py-1 text-gray-500 italic" colspan="4">Cancelados (Segunda Guerra Mundial)</td></tr>
+                                <tr><td class="px-2 py-1">1950</td><td class="px-2 py-1 font-bold text-sky-500">🇺🇾 Uruguay</td><td class="px-2 py-1">2-1</td><td class="px-2 py-1">🇧🇷 Brasil</td><td class="px-2 py-1">Brasil</td></tr>
+                                <tr><td class="px-2 py-1">1954</td><td class="px-2 py-1 font-bold text-gray-800">🇩🇪 Alemania Fed.</td><td class="px-2 py-1">3-2</td><td class="px-2 py-1">🇭🇺 Hungría</td><td class="px-2 py-1">Suiza</td></tr>
+                                <tr><td class="px-2 py-1">1958</td><td class="px-2 py-1 font-bold text-yellow-600">🇧🇷 Brasil</td><td class="px-2 py-1">5-2</td><td class="px-2 py-1">🇸🇪 Suecia</td><td class="px-2 py-1">Suecia</td></tr>
+                                <tr><td class="px-2 py-1">1962</td><td class="px-2 py-1 font-bold text-yellow-600">🇧🇷 Brasil</td><td class="px-2 py-1">3-1</td><td class="px-2 py-1">🇨🇭 Checoslovaquia</td><td class="px-2 py-1">Chile</td></tr>
+                                <tr><td class="px-2 py-1">1966</td><td class="px-2 py-1 font-bold text-red-700">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra</td><td class="px-2 py-1">4-2 (pró.)</td><td class="px-2 py-1">🇩🇪 Alemania Fed.</td><td class="px-2 py-1">Inglaterra</td></tr>
+                                <tr><td class="px-2 py-1">1970</td><td class="px-2 py-1 font-bold text-yellow-600">🇧🇷 Brasil</td><td class="px-2 py-1">4-1</td><td class="px-2 py-1">🇮🇹 Italia</td><td class="px-2 py-1">México</td></tr>
+                                <tr><td class="px-2 py-1">1974</td><td class="px-2 py-1 font-bold text-gray-800">🇩🇪 Alemania Fed.</td><td class="px-2 py-1">2-1</td><td class="px-2 py-1">🇳🇱 Países Bajos</td><td class="px-2 py-1">Alemania Fed.</td></tr>
+                                <tr><td class="px-2 py-1">1978</td><td class="px-2 py-1 font-bold text-sky-400">🇦🇷 Argentina</td><td class="px-2 py-1">3-1 (pró.)</td><td class="px-2 py-1">🇳🇱 Países Bajos</td><td class="px-2 py-1">Argentina</td></tr>
+                                <tr><td class="px-2 py-1">1982</td><td class="px-2 py-1 font-bold text-blue-700">🇮🇹 Italia</td><td class="px-2 py-1">3-1</td><td class="px-2 py-1">🇩🇪 Alemania Fed.</td><td class="px-2 py-1">España</td></tr>
+                                <tr><td class="px-2 py-1">1986</td><td class="px-2 py-1 font-bold text-sky-400">🇦🇷 Argentina</td><td class="px-2 py-1">3-2</td><td class="px-2 py-1">🇩🇪 Alemania Fed.</td><td class="px-2 py-1">México</td></tr>
+                                <tr><td class="px-2 py-1">1990</td><td class="px-2 py-1 font-bold text-gray-800">🇩🇪 Alemania</td><td class="px-2 py-1">1-0</td><td class="px-2 py-1">🇦🇷 Argentina</td><td class="px-2 py-1">Italia</td></tr>
+                                <tr><td class="px-2 py-1">1994</td><td class="px-2 py-1 font-bold text-yellow-600">🇧🇷 Brasil</td><td class="px-2 py-1">0-0 (3-2 p)</td><td class="px-2 py-1">🇮🇹 Italia</td><td class="px-2 py-1">Estados Unidos</td></tr>
+                                <tr><td class="px-2 py-1">1998</td><td class="px-2 py-1 font-bold text-blue-800">🇫🇷 Francia</td><td class="px-2 py-1">3-0</td><td class="px-2 py-1">🇧🇷 Brasil</td><td class="px-2 py-1">Francia</td></tr>
+                                <tr><td class="px-2 py-1">2002</td><td class="px-2 py-1 font-bold text-yellow-600">🇧🇷 Brasil</td><td class="px-2 py-1">2-0</td><td class="px-2 py-1">🇩🇪 Alemania</td><td class="px-2 py-1">Corea/Japón</td></tr>
+                                <tr><td class="px-2 py-1">2006</td><td class="px-2 py-1 font-bold text-blue-700">🇮🇹 Italia</td><td class="px-2 py-1">1-1 (5-3 p)</td><td class="px-2 py-1">🇫🇷 Francia</td><td class="px-2 py-1">Alemania</td></tr>
+                                <tr><td class="px-2 py-1">2010</td><td class="px-2 py-1 font-bold text-red-600">🇪🇸 España</td><td class="px-2 py-1">1-0 (pró.)</td><td class="px-2 py-1">🇳🇱 Países Bajos</td><td class="px-2 py-1">Sudáfrica</td></tr>
+                                <tr><td class="px-2 py-1">2014</td><td class="px-2 py-1 font-bold text-gray-800">🇩🇪 Alemania</td><td class="px-2 py-1">1-0 (pró.)</td><td class="px-2 py-1">🇦🇷 Argentina</td><td class="px-2 py-1">Brasil</td></tr>
+                                <tr><td class="px-2 py-1">2018</td><td class="px-2 py-1 font-bold text-blue-800">🇫🇷 Francia</td><td class="px-2 py-1">4-2</td><td class="px-2 py-1">🇭🇷 Croacia</td><td class="px-2 py-1">Rusia</td></tr>
+                                <tr><td class="px-2 py-1">2022</td><td class="px-2 py-1 font-bold text-sky-400">🇦🇷 Argentina</td><td class="px-2 py-1">3-3 (4-2 p)</td><td class="px-2 py-1">🇫🇷 Francia</td><td class="px-2 py-1">Qatar</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                keywords: ['goles', 'goleador', 'goleadores', 'mas goles', 'anoto'],
+                response: `
+                    <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-futbol mr-2"></i>Máximos Goleadores Históricos</h3>
+                    <p class="mb-3 text-gray-700">El alemán <strong>Miroslav Klose</strong> tiene el récord absoluto con <strong>16 goles</strong>, superando al brasileño Ronaldo (15).</p>
+                    <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                        <table class="w-full text-sm text-left table-auto">
+                            <thead><tr><th class="px-4 py-2">Pos</th><th class="px-4 py-2">Jugador</th><th class="px-4 py-2">Goles</th></tr></thead>
+                            <tbody>
+                                <tr><td class="px-4 py-2 font-bold">1°</td><td class="px-4 py-2">Miroslav Klose (GER)</td><td class="px-4 py-2 font-bold text-green-700">16</td></tr>
+                                <tr><td class="px-4 py-2 font-bold">2°</td><td class="px-4 py-2">Ronaldo Nazário (BRA)</td><td class="px-4 py-2 font-bold text-green-700">15</td></tr>
+                                <tr><td class="px-4 py-2 font-bold">3°</td><td class="px-4 py-2">Gerd Müller (GER)</td><td class="px-4 py-2 font-bold text-green-700">14</td></tr>
+                                <tr><td class="px-4 py-2 font-bold">4°</td><td class="px-4 py-2">J. Fontaine (FRA) / L. Messi (ARG)</td><td class="px-4 py-2 font-bold text-green-700">13</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                keywords: ['sedes', 'lista de sedes', 'todos los anfitriones'],
+                response: `
+                    <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-map-marked-alt mr-2"></i>Lista de Sedes</h3>
+                    <p class="text-gray-700 mb-3"><em>Tip: Puedes preguntarme por una sede y su año específico (Ej: "Sede 2014").</em></p>
+                    <p class="text-gray-700 text-sm">México será el primer país en albergar tres mundiales (1970, 1986, 2026). Europa es el continente que más veces ha recibido el torneo (11 veces).</p>
+                `
+            },
+            {
+                keywords: ['curiosidad', 'curiosidades', 'anecdota', 'robo', 'perro', 'maradona', 'mano de dios', 'kimberley', 'insolito', 'maracanazo'],
+                response: `
+                    <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-lightbulb mr-2"></i>Curiosidades y Mitos</h3>
+                    <ul class="space-y-4 text-sm text-gray-700">
+                        <li class="bg-sky-50 p-3 rounded border-l-4 border-sky-400">
+                            <strong class="text-gray-900 block mb-1">🏟️ El histórico "Maracanazo" (1950):</strong>
+                            A Uruguay le bastaba un empate para perder el título frente a Brasil, que ya celebraba de antemano. Ante 200,000 personas, Uruguay ganó 2-1 en silencio absoluto.
+                        </li>
+                        <li class="bg-yellow-50 p-3 rounded border-l-4 border-yellow-400">
+                            <strong class="text-gray-900 block mb-1">🐕 El Perro que salvó el Mundial (1966):</strong>
+                            La copa de oro Jules Rimet fue robada en Londres. Un perrito llamado <b>Pickles</b> la encontró bajo un arbusto.
+                        </li>
+                        <li class="bg-green-50 p-3 rounded border-l-4 border-green-500">
+                            <strong class="text-gray-900 block mb-1">👕 Camisetas Prestadas (1978):</strong>
+                            Francia y Hungría llegaron con camiseta blanca. Francia tuvo que usar la camiseta verde y blanca del club local <b>Atlético Kimberley</b>.
+                        </li>
+                    </ul>
+                `
+            }
+        ];
+
+        // Elementos del DOM
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const chatContainer = document.getElementById('chat-container');
+
+        // Función para enviar una respuesta rápida
+        function sendQuickReply(text) {
+            userInput.value = text;
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+
+        // Manejar el envío del formulario
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            appendMessage(message, 'user');
+            userInput.value = '';
+
+            setTimeout(() => {
+                const responseText = processUserMessage(message);
+                appendMessage(responseText, 'bot');
+            }, 600);
+        });
+
+        // Funciones generadoras de HTML Dinámico para consultas por año y grupos
+        function generarHtmlFinal(year, data) {
+            return `
+                <div class="bg-white rounded-lg overflow-hidden border border-gray-200 shadow-sm">
+                    <div class="bg-green-800 text-white p-3 text-center">
+                        <h3 class="font-black text-xl tracking-wider">FINAL ${year}</h3>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-center mb-4 text-center">
+                            <div class="w-1/3">
+                                <span class="block text-2xl mb-1">${data.champion.split(" ")[0]}</span>
+                                <span class="font-bold text-green-700 uppercase">${data.champion.substring(3)}</span>
+                                <span class="block text-xs text-gray-500 mt-1">Campeón 🥇</span>
+                            </div>
+                            <div class="w-1/3 px-2">
+                                <span class="bg-gray-100 text-gray-800 font-black text-2xl py-2 px-4 rounded-lg border border-gray-300 shadow-inner">${data.result}</span>
+                            </div>
+                            <div class="w-1/3">
+                                <span class="block text-2xl mb-1">${data.runnerUp.split(" ")[0]}</span>
+                                <span class="font-bold text-gray-600 uppercase">${data.runnerUp.substring(3)}</span>
+                                <span class="block text-xs text-gray-500 mt-1">Subcampeón 🥈</span>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-100 pt-3">
+                            <p class="text-sm text-gray-700 mb-2"><i class="fas fa-info-circle text-blue-500 mr-1"></i> <strong>Detalle:</strong> ${data.details}</p>
+                            <div class="bg-green-50 p-3 rounded">
+                                <p class="text-sm text-gray-800"><i class="fas fa-futbol text-green-600 mr-1"></i> <strong>Goleadores:</strong><br> ${data.scorers}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generarHtmlSede(year, data) {
+            return `
+                <div class="bg-white rounded-lg p-4 border border-gray-200 shadow-sm flex items-center gap-4">
+                    <div class="bg-yellow-100 text-yellow-800 p-3 rounded-full">
+                        <i class="fas fa-globe-americas text-3xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-500 text-sm uppercase">Sede de la Copa Mundial ${year}</h3>
+                        <p class="text-2xl font-black text-green-800">${data.country}</p>
+                        <p class="text-sm text-gray-600 font-semibold mt-1">📍 Región: ${data.region}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generarHtmlTitulosPais(pais, data) {
+            return `
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden mb-2">
+                    <div class="flex items-center p-4">
+                        <div class="text-7xl mr-4 drop-shadow-lg">${data.flag}</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-black text-gray-800 uppercase">${pais}</h3>
+                            <div class="flex items-center mt-1">
+                                <span class="text-4xl font-bold text-green-700 mr-2">${data.count}</span>
+                                <i class="fas fa-trophy text-yellow-500 text-3xl drop-shadow-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 p-3 border-t border-gray-200">
+                        <p class="text-sm text-gray-700"><strong>Años en los que ganaron:</strong> <br><span class="font-semibold text-green-800">${data.years}</span></p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generarHtmlGrupos(year, grupos) {
+            let gruposCards = '';
+            const keys = Object.keys(grupos);
+            keys.forEach(key => {
+                const teamsHtml = grupos[key].map(team => `<li class="py-1 border-b border-gray-100 last:border-none font-medium">${team}</li>`).join('');
+                gruposCards += `
+                    <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 shadow-sm">
+                        <h4 class="font-black text-green-800 border-b-2 border-yellow-400 pb-1 mb-2 text-sm uppercase">${key}</h4>
+                        <ul class="text-xs text-gray-700 space-y-1">${teamsHtml}</ul>
+                    </div>
+                `;
+            });
+
+            return `
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden mb-2">
+                    <div class="bg-green-800 text-white p-3 text-center">
+                        <h3 class="font-black text-lg tracking-wider">⚽ GRUPOS DEL MUNDIAL ${year}</h3>
+                    </div>
+                    <div class="p-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-1">
+                            ${gruposCards}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generarHtmlEliminatorias(normalizedMsg, year) {
+            // Estructura general de rondas
+            let output = `
+                <h3 class="font-bold text-green-800 mb-3 border-b-2 border-yellow-400 pb-1"><i class="fas fa-sitemap mr-2"></i>Estructura Histórica de Rondas</h3>
+                <div class="space-y-3 text-xs md:text-sm text-gray-700 mb-4">
+                    <div class="bg-blue-50 p-2 rounded border-l-4 border-blue-500">
+                        <strong>16avos de final:</strong> Ronda inédita que se estrena en el <b>Mundial 2026</b> con la expansión a 48 equipos (pasan 32 selecciones a eliminación directa).
+                    </div>
+                    <div class="bg-yellow-50 p-2 rounded border-l-4 border-yellow-400">
+                        <strong>8vos de final:</strong> Establecidos de forma fija desde México 1986. Antes de eso, solo se jugaron en 1934 y 1938.
+                    </div>
+                    <div class="bg-green-50 p-2 rounded border-l-4 border-green-500">
+                        <strong>Cuartos y Semifinales:</strong> Han existido casi siempre, excepto en 1950, 1974 y 1978, donde se usó un formato de "segunda fase de grupos".
+                    </div>
+                </div>
+            `;
+
+            // Buscar partidos según lo solicitado
+            let matchesToShow = [];
+            let title = "";
+
+            if (normalizedMsg.includes('semifinal') || normalizedMsg.includes('semis') || normalizedMsg.includes('semi')) {
+                matchesToShow = partidosLeyenda.semis;
+                title = "Semifinales de Infarto";
+            } else if (normalizedMsg.includes('cuarto') || normalizedMsg.includes('cuartos')) {
+                matchesToShow = partidosLeyenda.cuartos;
+                title = "Cuartos de Final Legendarios";
+            } else if (normalizedMsg.includes('octavos') || normalizedMsg.includes('8vos')) {
+                matchesToShow = partidosLeyenda["8vos"];
+                title = "Octavos de Final Memorables";
+            }
+
+            if (matchesToShow.length > 0) {
+                let matchesHtml = matchesToShow.map(m => `
+                    <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-xs shadow-sm">
+                        <span class="text-green-700 font-bold uppercase block text-[10px] tracking-wider">${m.torneo}</span>
+                        <strong class="text-gray-900 block text-sm my-1">${m.partido}</strong>
+                        <p class="text-gray-600 leading-relaxed">${m.desc}</p>
+                    </div>
+                `).join('');
+
+                output += `
+                    <h4 class="font-black text-green-800 mt-4 mb-2 uppercase text-sm border-t border-gray-100 pt-3"><i class="fas fa-fire text-red-500 mr-1"></i> ${title}</h4>
+                    <div class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                        ${matchesHtml}
+                    </div>
+                `;
+            }
+
+            return output;
+        }
+
+        // Lógica Principal de Procesamiento
+        function processUserMessage(msg) {
+            const normalizedMsg = msg.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            
+            // 1. EXTRAER AÑO DE LA PREGUNTA
+            const yearMatch = normalizedMsg.match(/(19|20)\d{2}/);
+            const year = yearMatch ? yearMatch[0] : null;
+
+            // 2. DETECTAR CONSULTA POR GRUPOS DE UN MUNDIAL ESPECÍFICO
+            if (normalizedMsg.includes('grupo') || normalizedMsg.includes('grupos')) {
+                if (year && gruposData[year]) {
+                    return generarHtmlGrupos(year, gruposData[year]);
+                } else if (year) {
+                    return `<p class="text-gray-700">No tengo un registro detallado de la fase de grupos para el año <strong>${year}</strong> (o el torneo no contó con fase de grupos típica).</p>`;
+                } else {
+                    return `
+                        <h3 class="font-bold text-green-800 mb-2 border-b border-yellow-400 pb-1"><i class="fas fa-users mr-1"></i> Consulta de Grupos por Año</h3>
+                        <p class="text-sm text-gray-700">¡Puedo mostrarte cómo se estructuraron los grupos de cualquier mundial! Pregúntame, por ejemplo: <strong>"Grupos de 2026"</strong> o <strong>"Grupos de 2014"</strong>.</p>
+                    `;
+                }
+            }
+
+            // 3. DETECTAR CONSULTA POR ELIMINATORIAS (SEMIS, CUARTOS, OCTAVOS, 8VOS, 16AVOS)
+            if (normalizedMsg.includes('semifinal') || normalizedMsg.includes('semis') || normalizedMsg.includes('semi') || 
+                normalizedMsg.includes('cuartos') || normalizedMsg.includes('cuarto') || 
+                normalizedMsg.includes('octavos') || normalizedMsg.includes('8vos') || 
+                normalizedMsg.includes('16avos') || normalizedMsg.includes('eliminatoria') || normalizedMsg.includes('rondas')) {
+                return generarHtmlEliminatorias(normalizedMsg, year);
+            }
+
+            // 4. DETECTAR PREGUNTAS POR TÍTULOS DE UN PAÍS ESPECÍFICO
+            const paises = Object.keys(titulosData);
+            let paisEncontrado = null;
+            let textToSearch = normalizedMsg.replace("espana", "españa");
+            
+            for (let pais of paises) {
+                if (textToSearch.includes(pais)) {
+                    paisEncontrado = pais;
+                    break;
+                }
+            }
+
+            if (paisEncontrado && (textToSearch.includes('cuanto') || textToSearch.includes('mundial') || textToSearch.includes('copa') || textToSearch.includes('titulo'))) {
+                const nombreCapitalizado = paisEncontrado.charAt(0).toUpperCase() + paisEncontrado.slice(1);
+                return generarHtmlTitulosPais(nombreCapitalizado, titulosData[paisEncontrado]);
+            }
+            
+            if (!paisEncontrado && (textToSearch.includes('cuantos mundiales tiene') || textToSearch.includes('cuantas copas tiene'))) {
+                return `
+                    <div class="bg-white rounded-lg p-4 border border-gray-200 shadow-sm flex items-center gap-4">
+                        <div class="bg-gray-100 text-gray-500 p-3 rounded-full text-2xl">0️⃣</div>
+                        <div>
+                            <p class="text-gray-800 font-semibold text-sm">Esa selección aún no ha ganado ninguna Copa del Mundo de la FIFA. ¡Ojalá den la sorpresa en el próximo mundial! 🏆</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 5. LOGICA EXACTA PARA SEDE (SI HAY AÑO)
+            if (year && (normalizedMsg.includes('sede') || normalizedMsg.includes('donde') || normalizedMsg.includes('anfitrion') || normalizedMsg.includes('pais'))) {
+                if (sedesData[year]) {
+                    return generarHtmlSede(year, sedesData[year]);
+                } else {
+                    return `<p class="text-gray-700">En <strong>${year}</strong> no hubo Copa del Mundo (o la edición fue cancelada por la guerra, como 1942/1946).</p>`;
+                }
+            }
+
+            // 6. LOGICA EXACTA PARA FINAL (SI HAY AÑO)
+            if (year && (normalizedMsg.includes('final') || normalizedMsg.includes('campeon') || normalizedMsg.includes('gano') || normalizedMsg.includes('goles') || normalizedMsg.includes('quienes') || normalizedMsg.includes('equipos'))) {
+                if (finalsData[year]) {
+                    return generarHtmlFinal(year, finalsData[year]);
+                } else if (year === '2026' || year === '2030' || year === '2034') {
+                    return `<p class="text-gray-700">Esa final aún no se juega 🔮 ¡Tendremos que esperar a <strong>${year}</strong> para conocer al campeón!</p>`;
+                } else {
+                    return `<p class="text-gray-700">No tengo registros de una final en <strong>${year}</strong>.</p>`;
+                }
+            }
+
+            // 7. BÚSQUEDA GENERAL EN KNOWLEDGE BASE
+            for (let item of knowledgeBase) {
+                if (item.keywords.some(keyword => normalizedMsg.includes(keyword))) {
+                    return item.response;
+                }
+            }
+
+            // Respuesta por defecto
+            return `
+                <p class="text-gray-700">¡Vaya amague que me has hecho! 😅 No entendí bien la jugada.</p>
+                <p class="mt-2 text-sm text-gray-500">Prueba preguntarme de forma directa, por ejemplo: <strong>"Final 2018"</strong>, <strong>"Sede 1994"</strong>, <strong>"Grupos 2026"</strong>, <strong>"Semifinales históricas"</strong> o <strong>"Mundiales de Brasil"</strong>.</p>
+            `;
+        }
+
+        // Función para añadir burbujas al DOM
+        function appendMessage(htmlContent, sender) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'} animate-msg`;
+
+            let innerHTML = '';
+
+            if (sender === 'user') {
+                innerHTML = `
+                    <div class="chat-bubble-user text-sm md:text-base rounded-2xl rounded-tr-none py-3 px-5 max-w-[85%] lg:max-w-[70%] font-semibold">
+                        ${htmlContent}
+                    </div>
+                `;
+            } else {
+                innerHTML = `
+                    <div class="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center mr-3 shrink-0 shadow-lg border-2 border-white mt-1">
+                        <i class="fas fa-robot text-green-900"></i>
+                    </div>
+                    <div class="chat-bubble-bot text-sm md:text-base rounded-2xl rounded-tl-none p-4 max-w-[85%] lg:max-w-[100%] md:max-w-[80%]">
+                        ${htmlContent}
+                    </div>
+                `;
+            }
+
+            wrapper.innerHTML = innerHTML;
+            chatContainer.appendChild(wrapper);
+            
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    </script>
+</body>
+</html>
